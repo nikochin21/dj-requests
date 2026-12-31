@@ -12,9 +12,13 @@ button{margin-top:1rem;padding:.8rem 1.4rem;font-size:1rem;border:0;border-radiu
 <script>
 var RAW="https://raw.githubusercontent.com/nikochin21/dj-requests/main/current.json";
 function show(t,m,retry){document.getElementById("t").textContent=t;document.getElementById("m").textContent=m;document.getElementById("b").hidden=!retry}
+var API="https://api.github.com/repos/nikochin21/dj-requests/contents/current.json";
+function load(){ // API is never cached; raw file is the fallback (cached ~5 min) if the API rate-limits
+  return fetch(API,{headers:{Accept:"application/vnd.github.raw"},cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+   .catch(function(){return fetch(RAW+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})})}
 function go(){
   show("Opening song requests…","One moment.",false);
-  fetch(RAW+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+  load().then(function(j){
     if(j&&/^https:\/\/[a-z0-9.-]+\.(trycloudflare\.com|ts\.net)\/?/.test(j.url||"")){location.replace(j.url)}
     else show("Requests are closed","The DJ hasn't opened song requests yet. Check back soon!",true)
   }).catch(function(){show("Can't reach the request page","Check your connection and try again.",true)})
